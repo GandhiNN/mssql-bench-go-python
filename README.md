@@ -23,7 +23,7 @@ I have also tinkered with Rust for a while and Rust has better integration with 
 
 - **ConnectorX**: It uses Tiberius under the hood thus it also does not support NTLM on Linux.
 
-- **turbodbc**: Turbodbc requires ODBC drivers that can't be easily installed on Glue's locked-down environment.
+- **turbodbc**: Turbodbc requires ODBC drivers that can't be easily installed on Glue's environment.
 
 Go was the only compiled language with production-ready NTLM on Linux + Arrow/Parquet libraries + easy deployment i.e. single binary with no runtime dependencies. Hence, the benchmark explained here is Go vs Python, the only two viable options for AWS Glue environment.
 
@@ -37,5 +37,6 @@ Tabular Data Stream (TDS) is an application layer protocol used to transfer data
 
 Both `go-mssqldb` and `pymssql` (which wraps FreeTDS) parse the same TDS wire protocol with some differences:
 
--
+- **Go (`go-mssqldb`)**: Pure Go implementation. It has no FFI boundary i.e. no C <-> Python type marshalling. When parsing TDS value to Arrow, each row is decoded directly into typed Go values (`int64`, `string`, `[]byte`) and appended to pre-allocated, growable byte slices. As for the I/O, the Go runtime's goroutine scheduler handles I/O multiplexing well i.e. when one goroutine blocks on a network read, others continue processing. This promises out-of-the-box faster throughput.
 
+- **Python (`pymssql` with FreeTDS)**: FreeTDS is a C library which parses TDS packets which then cross the C -> Python boundary via CPython extension API. Each cell becomes a Python object (heap-allocated, reference-counted). For 1M x 33 columns = 33M cells, that's 33M Python object allocations + reference count increments just to receive the data. This means theoretically ~2-3x overhead from object allocation + C -> Python boundary crossing.
