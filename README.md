@@ -31,4 +31,11 @@ The hypotheses here is Go will be faster than Python to ingest the same amount o
 
 ## 3. Why Go is Faster
 
-### 3.1 
+### 3.1 TDS Data Parsing
+
+Tabular Data Stream (TDS) is an application layer protocol used to transfer data between a database server and a client which originally developed by Sybase for their Sybase SQL Server and eventually used by Microsoft after their purchase of the license for the source code which eventually evolved into Microsoft SQL Server. FreeTDS is a free soruce code library which is a re-implementation of the TDS protocol. The API allows applications written in languages such as Python, C, Go, or Java to connect to the MS-SQL server.
+
+Both `go-mssqldb` and `pymssql` (which wraps FreeTDS) parse the same TDS wire protocol with some differences:
+
+-
+
